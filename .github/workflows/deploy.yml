@@ -25,8 +25,9 @@ jobs:
         run: test -n "$SUPABASE_ACCESS_TOKEN" || { echo "::error::Add the secret SUPABASE_ACCESS_TOKEN, then run this again."; exit 1; }
       - name: Private tables
         run: |
-          jq -Rs '{query: .}' supabase/sql/planner.sql | curl -fsS -X POST "https://api.supabase.com/v1/projects/$PROJECT_REF/database/query" \
-            -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" -d @- > /dev/null
+          code=$(jq -Rs '{query: .}' supabase/sql/planner.sql | curl -sS -o reply.txt -w '%{http_code}' -X POST "https://api.supabase.com/v1/projects/$PROJECT_REF/database/query" \
+            -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" -d @-)
+          case "$code" in 2*) echo "Tables are ready." ;; *) echo "::error::Supabase answered $code: $(head -c 400 reply.txt | tr '\n' ' ')"; exit 1 ;; esac
       - uses: supabase/setup-cli@v1
         with:
           version: 3.5.0

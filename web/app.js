@@ -47,8 +47,7 @@ const collection = c => { const q = { doc: id => doc(c, id), orderBy: () => q, l
 
 /* Google Calendar */
 async function gcal(body) {
-  const { data: { session } } = await if (/access_token=|error_code=/.test(location.hash)) { el("g-err").textContent = /error_code=/.test(location.hash) ? "That link has expired. Please sign in, or create the account again." : "Your email is confirmed. Please sign in."; history.replaceState(null, "", APP) }
-sb.auth.getSession(); if (!session) throw { code: "server_not_connected" };
+  const { data: { session } } = await sb.auth.getSession(); if (!session) throw { code: "server_not_connected" };
   let r; try { r = await fetch(URL_ + "/functions/v1/gcal", { method: "POST", headers: { Authorization: "Bearer " + session.access_token, apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) }) } catch { throw { code: "server_unavailable" } }
   const d = await r.json().catch(() => ({ error: "upstream_error" })); if (d.error) throw { code: d.error }; return d;
 }

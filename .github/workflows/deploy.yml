@@ -1,0 +1,50 @@
+name: Deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+env:
+  PROJECT_REF: bnvjpufvgncokpqtvnbc   # the same Supabase project as Food at Home
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+      GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the key
+        run: test -n "$SUPABASE_ACCESS_TOKEN" || { echo "::error::Add the secret SUPABASE_ACCESS_TOKEN, then run this again."; exit 1; }
+      - name: Private tables
+        run: |
+          jq -Rs '{query: .}' supabase/sql/planner.sql | curl -fsS -X POST "https://api.supabase.com/v1/projects/$PROJECT_REF/database/query" \
+            -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" -d @- > /dev/null
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.5.0
+      - name: Calendar function
+        run: supabase functions deploy gcal --remote="$PROJECT_REF" --no-verify-jwt --use-api --yes
+      - name: Google keys
+        if: env.GOOGLE_CLIENT_ID != '' && env.GOOGLE_CLIENT_SECRET != ''
+        run: supabase secrets set --remote="$PROJECT_REF" --yes GOOGLE_CLIENT_ID="$GOOGLE_CLIENT_ID" GOOGLE_CLIENT_SECRET="$GOOGLE_CLIENT_SECRET"
+  site:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: web
+      - id: d
+        uses: actions/deploy-pages@v4

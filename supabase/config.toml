@@ -1,0 +1,4 @@
+project_id = "planner"
+
+[functions.gcal]
+verify_jwt = false

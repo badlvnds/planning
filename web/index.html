@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>My 2027 planner</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f6f0e3">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Planner"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=League+Gothic&display=swap">
+<style>
+/* Type: League Gothic for the giant word, Instrument Serif for headings, Hanken Grotesk for text. Lines, not boxes. */
+:root{color-scheme:light;--bg:#f6f0e3;--ink:#141c48;--mut:#555b7c;--line:#2138a640;--deep:#2138a6;--pale:#fffaf0;--spot:#ff8a66;--dark:#141c48;--on:#fffaf0;--nav:#2138a6;--navt:#e3e6fa;--err:#b3261e;--se:"Instrument Serif",Georgia,serif;--go:"League Gothic","Arial Narrow",Impact,sans-serif}
+/* Colours follow the clock: morning is the set above */
+[data-t=afternoon]{--bg:#faeac0;--mut:#545978;--pale:#fff8e3;--on:#fff8e3}
+[data-t=evening]{--bg:#f8dccd;--ink:#1a1a4a;--mut:#575474;--line:#2b2f9440;--deep:#2b2f94;--pale:#fff1e9;--spot:#ff7f5c;--on:#fff1e9;--nav:#2b2f94}
+[data-t=night]{color-scheme:dark;--bg:#111a42;--ink:#f3eddf;--mut:#b0b7da;--line:#b9c6ff3d;--deep:#b9c6ff;--pale:#1d2858;--on:#111a42;--nav:#0a102d;--navt:#b9c1e6;--err:#ffb0a0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+h2{font:400 23px/1.1 var(--se);letter-spacing:-.01em}h2 em,.lead em{color:var(--deep)}h3{font:italic 400 19px/1.2 var(--se);color:var(--deep)}
+.mut{color:var(--mut)}small,.mut{font-size:13px}.big{font:400 54px/.95 var(--go);color:var(--deep);margin-top:4px}.num{font-variant-numeric:tabular-nums}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}
+button,input,select,textarea{font:inherit;color:inherit}button{min-height:38px;border:0;background:none;cursor:pointer;border-radius:5px 5px 16px 5px;padding:0 14px}
+.btn{background:var(--deep);color:var(--on);font-weight:600}.soft{box-shadow:inset 0 0 0 1.5px var(--deep);color:var(--deep);font-weight:600}
+:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+input,select,textarea{width:100%;min-height:40px;padding:6px 2px;border:0;border-bottom:1.5px solid var(--deep);border-radius:0;background:none;font-size:16px}input::placeholder{color:var(--mut);opacity:1}
+option{background:#fff;color:#141c48}
+.list>li{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);padding:1px 0}.list{border-bottom:1px solid var(--line)}
+.tx{flex:1;text-align:start;padding:5px 4px;border-radius:4px;line-height:1.3;overflow-wrap:anywhere}.tx small{display:block;color:var(--mut)}
+.ck{width:40px;padding:0;flex:none;display:grid;place-items:center}.ck::before{content:"";width:21px;height:21px;border:2px solid var(--deep);border-radius:50%;display:grid;place-items:center;font-weight:700;line-height:1;font-size:13px}
+.ck[aria-checked=true]::before{content:"✓";background:var(--deep);color:var(--on)}.done .tx{color:var(--mut);text-decoration:line-through}
+.empty{color:var(--mut);padding:8px 0!important}
+.grid{display:grid;gap:16px;align-items:start}section{border-top:2px solid var(--deep);padding-top:9px}
+.ms{display:flex;justify-content:space-between;text-decoration:none;color:inherit}.ms::after{content:"+";font:400 24px/1 var(--go);color:var(--deep);margin-inline-start:10px}[open]>.ms::after{content:"–"}.ms .mut{margin-inline-start:auto}.btn,.soft{white-space:nowrap;flex:none}.row>.mut{flex:1}
+.goal .tx{font:400 20px/1.15 var(--se)}.goal .tx small{font:13px/1.3 "Hanken Grotesk",sans-serif;margin-top:2px}
+.star{color:var(--deep);letter-spacing:1px;white-space:nowrap}summary{cursor:pointer;min-height:36px;display:flex;align-items:center;text-decoration:underline;font-size:13px}
+.rose{background:var(--deep);color:var(--on);padding:10px 14px;border-radius:5px 5px 18px 5px;display:flex;align-items:center;gap:12px}.rose h2{font-size:20px}.rose p{font-size:13px;overflow-wrap:anywhere}.rose>div{flex:1}.rose .btn{background:var(--bg);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#gate{display:none}.out #gate{display:grid;gap:14px;max-width:360px;margin:0 auto;padding:calc(12vh + env(safe-area-inset-top,0px)) 22px 40px}.out #page,.out #nav{display:none}#gate b{font:400 96px/.8 var(--go);color:var(--deep)}#gate h1{display:block;font:400 28px/1.15 var(--se)}#gate label{font-size:13px;color:var(--mut)}#gate .row{margin-top:6px}
+.vh{position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0;overflow:hidden}.acc{position:relative}.acc button.tx{flex:none;width:100%;text-decoration:underline}
+</style><script>
+// Morning 5:00, afternoon 12:00, evening 18:00, night 22:00, on the clock of the device
+function shade(){const h=new Date().getHours(),t=h<5||h>=22?'night':h<12?'morning':h<18?'afternoon':'evening';if(document.documentElement.dataset.t!==t)document.documentElement.dataset.t=t;document.querySelector('meta[name=theme-color]').content={morning:'#f6f0e3',afternoon:'#faeac0',evening:'#f8dccd',night:'#111a42'}[t]}
+shade();setInterval(shade,30000);document.addEventListener('visibilitychange',shade);
+</script></head><body>
+
+<style>
+.page{max-width:1080px;margin:auto}
+header{padding:calc(12px + env(safe-area-inset-top,0px)) 18px 0}h1{font-weight:400;display:flex;align-items:flex-end;gap:10px}h1 b{font:400 62px/.8 var(--go);color:var(--deep);text-transform:uppercase;padding-top:5px}h1 span{font:italic 400 21px/1.02 var(--se)}
+.top{display:flex;gap:12px;align-items:center}.top>b{font:400 66px/.8 var(--go);color:var(--deep);padding-top:5px}.top h1{font:italic 400 18px/1.15 var(--se);display:block;color:var(--mut)}
+main{padding:12px 18px calc(74px + env(safe-area-inset-bottom,0px))}
+.lead{font:400 21px/1.15 var(--se)}.lead em{border-bottom:1.5px solid var(--deep)}.focus{font-size:14px;margin-bottom:12px}
+nav{position:fixed;z-index:4;inset:auto 0 0;background:var(--nav);display:flex;justify-content:center;gap:6px;padding:4px 12px calc(4px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;max-width:190px;height:46px;padding:0;border-radius:5px 5px 16px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:13px;font-weight:500;color:var(--navt)}nav [aria-current]{background:var(--bg);color:var(--deep);font-weight:700}
+nav svg,.tabs svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}nav :focus-visible{outline-color:#fff;outline-offset:-4px}
+@media(min-width:760px){header{padding:26px 40px 0}main{padding:22px 40px 90px}.grid{gap:28px 40px}h1 b,.top>b{font-size:110px}h1 span{font-size:34px}.top{gap:20px}.top h1{font-size:24px}.lead{font-size:32px}h2{font-size:27px}}
+</style>
+<form id="gate" novalidate><b>2027</b><h1>Sign in to your planner</h1><p class="mut">Use the same email and password as in Food at Home.</p>
+<label>Email<input id="g-mail" type="email" autocomplete="username" inputmode="email"></label><label>Password<input id="g-pass" type="password" autocomplete="current-password"></label>
+<p id="g-err" class="bad" role="alert"></p><div class="row"><button class="btn" id="g-in">Sign in</button><button class="soft" id="g-up">Create account</button></div></form>
+<div class="page" id="page"><header><div id="head"></div></header>
+
+<style>
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:9px}
+.tabs button{height:50px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:600;font-size:13px;background:var(--pale);color:var(--deep);position:relative;box-shadow:inset 0 0 0 1px var(--line)}.tabs svg{width:20px;height:20px}
+.tabs [aria-selected=true]{background:var(--deep);color:var(--on)}.tabs .ok::after{content:"✓";position:absolute;top:-6px;right:-4px;width:19px;height:19px;border-radius:50%;background:var(--spot);color:var(--dark);font-weight:700;line-height:19px;font-size:12px}
+#panel{padding-top:10px}.opts{display:flex;gap:6px;margin-top:7px}.opts button{box-shadow:inset 0 0 0 1.5px var(--deep);flex:1 1 0;padding:0 4px;font-weight:500;font-size:14px;line-height:1.1}.opts [aria-pressed=true]{background:var(--spot);color:var(--dark);box-shadow:none;font-weight:700}
+.ag{margin-top:7px}.ag li{min-height:36px}.ag .in{gap:14px}.ag .in .ck{margin-inline:-9px 9px}.ag b.num{flex:none;font:400 21px/1 var(--go);color:var(--deep);letter-spacing:.02em}
+.key{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:8px}.tag{flex:none;color:#141c48;border-radius:4px 4px 10px 4px;padding:1px 7px;font-size:12px;font-weight:600;max-width:42%;overflow-wrap:anywhere}
+form.q{display:flex;gap:10px;margin-top:6px}
+.strip{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;margin-bottom:10px}.strip button{padding:0;min-height:34px;font:400 20px/1 var(--go);color:var(--deep)}.strip [aria-pressed=true]{background:var(--deep);color:var(--on)}.strip .l{display:none}@media(min-width:700px){.strip .l{display:inline}.strip .s{display:none}}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}.cal button{height:auto;min-height:43px;padding:4px 0 0;border-radius:0;border-top:1px solid var(--line);display:flex;flex-direction:column;align-items:center;font:400 21px/1.1 var(--go)}
+.cal .e{background:var(--spot);color:var(--dark)}.cal .e .dot{background:var(--dark)}.cal .now{box-shadow:inset 0 0 0 2px var(--deep)}.cal [aria-pressed=true]{background:var(--deep);color:var(--on)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--deep);margin:3px 1px}.dot.td{background:none;box-shadow:inset 0 0 0 2px var(--deep)}.cal .e .td{background:none!important;box-shadow:inset 0 0 0 2px var(--dark)}.cal [aria-pressed=true]:not(.e) .td{background:none!important;box-shadow:inset 0 0 0 2px var(--on)}.cal .e[aria-pressed=true]{background:var(--spot);color:var(--dark);box-shadow:inset 0 0 0 4px var(--deep)}.cal .e[aria-pressed=true] .dot:not(.td){background:var(--dark)}.dot.sq{width:14px;height:14px;border-radius:3px;background:var(--spot);margin:0 2px;vertical-align:-1px}.cal .dots{height:12px;line-height:0}.cal [aria-pressed=true] .dot{background:var(--bg)}
+dialog{width:min(480px,calc(100vw - 24px));max-height:88vh;overflow:auto;border:0;border-radius:5px 5px 30px 5px;padding:18px 18px;background:var(--pale);color:var(--ink)}dialog::backdrop{background:#141c48a6}
+dialog form{display:grid;gap:11px}dialog label{display:grid;gap:2px;font-size:13px;color:var(--mut)}dialog input,dialog select{color:var(--ink)}.bad{color:var(--err)}
+.dd{display:flex;gap:4px;margin-top:6px}.dd button{flex:1;padding:0;box-shadow:inset 0 0 0 1.5px var(--deep);color:var(--ink)}.dd [aria-pressed=true]{background:var(--deep);color:var(--on)}
+#toast{position:fixed;inset:auto 16px calc(64px + env(safe-area-inset-bottom,0px));margin:auto;max-width:440px;background:var(--ink);color:var(--bg);border-radius:5px 5px 18px 5px;padding:8px 18px;display:flex;align-items:center;justify-content:space-between;min-height:52px;z-index:5}#toast[hidden]{display:none}#toast button{font-weight:700;text-decoration:underline}
+@media(min-width:860px){.g2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<main id="main"><p id="wait" role="status" style="padding:28px 0">Loading your planner</p></main></div>
+<nav id="nav" aria-label="Pages"></nav>
+<dialog id="dlg" aria-labelledby="dt"><form id="df" novalidate></form></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script src="vendor/supabase-2.119.0.js"></script>
+<script src="app.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),D=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)},plus=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)};
+const today=()=>iso(new Date()),mon=s=>plus(s,-((D(s).getDay()+6)%7)),gap=(a,b)=>Math.round((D(b)-D(a))/864e5),fmt=(s,o)=>D(s).toLocaleDateString('en-GB',o),short=s=>fmt(s,{day:'numeric',month:'short'}),long=s=>fmt(s,{weekday:'long',day:'numeric',month:'long'});
+const eur=n=>new Intl.NumberFormat('en-IE',{style:'currency',currency:'EUR',maximumFractionDigits:n%1?2:0}).format(n||0);
+const MN=['January','February','March','April','May','June','July','August','September','October','November','December'],LO='2026-12-28',HI='2027-12-31',clamp=s=>s<LO?LO:s>HI?HI:s,key=m=>'2027-'+pad(m);
+let gc=new Map(),gst='',gat=0,mcp=null,gbusy=false,db=null,ok=false,it=new Map(),view='home',tab='move',hist=false,mlist=false,cur=clamp(today()),last=today(),dlg=null,tt;
+const get=i=>it.get(i)||gc.get(i),all=k=>[...it.values()].filter(x=>x.kind===k),chain={};
+const mo=(d=cur)=>d<'2027'?1:d>HI?12:+d.slice(5,7),W=m=>get('w-'+m)||{},M=m=>get('m-'+key(m))||{},S=()=>get('set')||{goal:0,classDays:[],expected:0};
+function put(id,data,kind){if(!ok){toast('Not connected yet, so nothing was saved.');return Promise.resolve(false)}
+  return chain[id]=(chain[id]||Promise.resolve()).then(async()=>{try{const r=db.collection('items').doc(id);if(data===null)await r.delete();else if(get(id))await r.update(data);else await r.set({kind,at:Date.now(),...data});return true}catch(e){toast('That did not save. Please try again.');return false}})}
+PLANNER.say=t=>toast(t);
+function toast(t,undo){clearTimeout(tt);const b=$('toast');b.textContent=t;if(undo){const u=document.createElement('button');u.textContent='Undo';u.onclick=()=>{b.hidden=true;undo()};b.append(u)}b.hidden=false;tt=setTimeout(()=>b.hidden=true,undo?8000:4000)}
+
+/* Numbers */
+const week=m=>[0,1,2,3,4,5,6].map(i=>plus(m,i)),OLD={'Went to class':'Just class','Practised at home':'Class + practice','Practised':'Practised a bit'},log=(f,d)=>{const v=W(mon(d))[f]?.[d];return OLD[v]||v},moved=d=>!!log('moves',d)&&log('moves',d)!=='Rest day',went=d=>!!log('classes',d);
+// Google is the source once it has loaded; the planner's own copy of a linked date is only a fallback
+const EV=()=>[...all('ev').filter(e=>!e.gid||gst!=='ok'),...gc.values()];
+const evs=(a,b)=>EV().filter(e=>e.start<=b&&(e.end||e.start)>=a).sort((x,y)=>(x.start+(x.time||'')).localeCompare(y.start+(y.time||'')));
+// Event types: guessed from the title, unless Kate has chosen one for that title
+const TY={Spanish:'',Important:'#ff8a66',Beauty:'#f3a9b8',Health:'#9fceaa',Work:'#a9bbf5',Travel:'#f0bd4a',Fun:'#c9aff0',Other:'#d3c4a4'},XC=['#86cdd3','#e0ad80','#bfd272','#d99bd0'];
+const RX=[['Spanish',/испанск|spanish|español/i],['Important',/\bdele\b|exam|экзам|deadline|closes|дедлайн|\bvisa\b|виза|\bnie\b|\btie\b/i],['Beauty',/ногт|бров|ресниц|(?:^|\s)лица|окраш|стриж|волос|маник|педик|космет|эпил|\bnail|\bbrow|\blash|\bhair|facial|manicur|pedicur|uñas|pelu|cejas|pestañ|depil/i],['Health',/врач|стомат|зуб|дермат|анализ|терапевт|гинек|(?:^|\s)узи|doctor|dentist|dermatolog|médic|gyn|physio|fisio|blood test|analítica/i],['Work',/\bmeeting|onboard|welcome to|интервью|созвон|встреча|\bcall\b|1:1|\bsync\b|stand-?up|interview|reunión/i],['Travel',/flight|\btrain\b|\btrip\b|barcelona|барселон|sevilla|севиль|рейс|поезд|самол|отель|hotel|vuelo|viaje/i],['Fun',/концерт|concert|dinner|ужин|birthday|день рожд|party|вечерин|кино|cinema|театр|brunch|\bcena\b|fiesta/i]];
+const own=()=>S().types||[],tkey=t=>String(t||'').trim().toLowerCase(),tdoc=t=>all('tp').find(x=>x.title===tkey(t));
+const guess=t=>/concert|концерт/i.test(t)?'Fun':(RX.find(x=>x[1].test(t))||['Other'])[0],typeOf=e=>tdoc(e.title)?.type||guess(e.title),tcol=t=>TY[t]??XC[Math.max(0,own().indexOf(t))%XC.length];
+const tag=t=>t==='Spanish'?'':`<span class="tag" style="background:${tcol(t)}">${esc(t)}</span>`;
+// The weekly reminder shows on its own day only, not in the calendar's colors or in Coming up
+const quiet=e=>/^planner check-in$/i.test(e.title.trim());
+let sp=new Map();const clsT=d=>sp.get(d)?.time||S().classTime||'';
+async function setType(title,v){const n=(v.own||'').trim().slice(0,24);if(n&&!(n in TY)&&!own().includes(n))await put('set',{types:[...own(),n]},'set');const t=n||v.type,o=tdoc(title);if(t){if(o?.type!==t)await put(o?.id||crypto.randomUUID(),{title:tkey(title),type:t},'tp')}else if(o)await put(o.id,null)}
+const isClass=d=>sp.size?sp.has(d):(S().classDays||[]).includes(D(d).getDay());
+const range=e=>e.end&&e.end!==e.start?short(e.start)+' to '+short(e.end):short(e.start);
+const ICON={home:'M12 8a4 4 0 1 0 .01 0M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M4.900 4.900l1.800 1.800M17.300 17.300l1.800 1.800M19.100 4.900l-1.800 1.800M6.700 17.300l-1.800 1.800',moon:'M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z',calendar:'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',goals:'M6 21V4M6 5h12l-3 4 3 4H6',move:'M13 4.500a1.500 1.500 0 1 0 .01 0M8 11l4-3 3 4 3 1M12 8l-2 6 4 3v4M10 14l-3 6',eat:'M12 8c-2-2-7-1-7 4s4 8 7 8 7-3 7-8-5-6-7-4zM12 8c0-2 1-4 3-5',spanish:'M4 5h16v11H11l-4 4v-4H4zM8 9h8M8 12h5',read:'M12 6c-2-1.500-5-2-8-1.500V18c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V4.500C17 4 14 4.500 12 6zM12 6v13'};
+const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
+const opts=(f,d,l)=>`<div class="opts">${l.map(o=>`<button data-a="log" data-id="${f}" data-d="${d}" data-o="${esc(o)}" aria-pressed="${log(f,d)===o||(log(f,d)===true&&o===l[0])}">${esc({'10 minutes':'10 min','30 minutes or more':'30+ min'}[o]||o)}</button>`).join('')}</div>`;
+const todos=()=>all('todo').sort((a,b)=>a.at-b.at),due=d=>todos().filter(t=>t.done?t.done===d:t.date<=d);
+const box=(t,o)=>`<li class="${t.done?'done':''} ${o||''}"><button class="ck" role="checkbox" aria-checked="${!!t.done}" aria-label="Done: ${esc(t.title)}" data-a="tick" data-id="${esc(t.id)}"></button><button class="tx" data-a="${t.kind}" data-id="${esc(t.id)}">${esc(t.title)}${t.sub?`<small>${esc(t.sub)}</small>`:''}</button></li>`;
+const plan=d=>[...evs(d,d).map(e=>({t:e.time||'',id:e.id,n:e.title,k:typeOf(e),q:quiet(e)})),...(isClass(d)&&!sp.has(d)?[{t:S().classTime||'',n:'Spanish class, online'}]:[])].sort((a,b)=>a.t.localeCompare(b.t,undefined,{numeric:true})).map(e=>`<li><b class="num" style="width:52px">${esc(e.t||'All day')}</b>${e.id?`<button class="tx" data-a="ev" data-id="${esc(e.id)}">${esc(e.n)}</button>${e.q?'':tag(e.k)}`:`<span class="tx">${e.n}</span>`}</li>`).join('');
+const T={move:['Move','moves',d=>{const n=week(mon(d)).filter(moved).length;return`<h3>Did you move today?</h3>${opts('moves',d,['10 minutes','30 minutes or more','Rest day'])}<p class="mut" style="margin-top:7px">${n} of 3 this week. ${n>=3?'That is your week done.':esc(M(mo(d)).move||'')}</p>`}],
+eat:['Eat','eats',d=>`<h3>How was eating today?</h3>${opts('eats',d,['Felt good','So-so','Not today'])}<p class="mut" style="margin-top:7px">Idea for ${MN[mo(d)-1]}: ${esc(M(mo(d)).eat||'pick one small change.')}</p>`],
+spanish:['Spanish','classes',d=>`<h3>${isClass(d)?'Online class at '+esc(clsT(d)):'No class today'}</h3>${opts('classes',d,isClass(d)?['Just class','Class + practice']:['Practised a bit','Practised a lot'])}${sp.size?'<p class="mut" style="margin-top:7px">Class times come from your calendar.</p>':`<button class="tx mut" style="padding:4px 0 0;min-height:28px;text-decoration:underline" data-a="cls">Change class days</button>`}`],
+read:['Read','reads',d=>`<h3>Did you read today?</h3>${opts('reads',d,['A little','A lot','Not today'])}<button class="tx mut" style="padding:4px 0 0;min-height:28px;text-decoration:underline" data-a="book">Finished a book? Add it</button>`]};
+const checkin=m=>{const x=W(m);return`<section class="rose"><div><h2>Weekly check-in</h2><p>${x.checked?esc(x.good||'Checked in'):'Three quick questions'}</p></div><button class="btn" data-a="check" data-d="${m}">${x.checked?'Edit':'Check in'}</button></section>`};
+const V={
+home(){const d=today(),m=mon(d),p=W(plus(m,-7)),H=new Date().getHours(),l=due(d),n=l.filter(t=>!t.done).length,lim=plus(d,7),nx=[...EV().filter(y=>y.start>d&&y.start<=lim&&!quiet(y)&&!['Spanish','Work'].includes(typeOf(y))).map(y=>({s:y.start,n:y.title,a:'ev',id:y.id,r:range(y)})),...todos().filter(t=>!t.done&&t.date>d&&t.date<=lim).map(t=>({s:t.date,n:t.title,a:'todo',id:t.id,r:short(t.date)}))].sort((a,b)=>a.s.localeCompare(b.s)),pl=plan(d);
+  $('head').innerHTML=`<div class="top"><b>${D(d).getDate()}</b><div><h1>${fmt(d,{weekday:'long'})}, ${fmt(d,{month:'long'})}</h1><p class="lead">Good ${H<5||H>=18?'evening':H<12?'morning':'afternoon'}, Kate. ${n?`<em>${n} ${n===1?'thing':'things'}</em> left today.`:l.length?'Everything for today is <em>done</em>.':'Your list is <em>empty</em> today.'}</p></div></div>`;
+  return`${p.next?`<p class="focus">This week: ${esc(p.next)}</p>`:''}<div class="grid g2"><section><h2>Your <em>day</em></h2><ul class="list ag">${pl}${l.map(t=>box({...t,sub:!t.done&&t.date<d?'From '+short(t.date):''},'in')).join('')||(pl?'':'<li class="empty">Nothing yet. Add the first thing below.</li>')}</ul><form class="q" data-id="todo"><input id="q-todo" aria-label="Add to my day. Start with a time to make it a plan" placeholder="Buy milk, or 14:00 Dentist" maxlength="200" autocomplete="off"><button class="btn">Add</button></form></section>
+  <section><h2>Daily <em>check-in</em></h2><div class="tabs" role="tablist">${Object.entries(T).map(([k,[t,f]])=>`<button role="tab" id="t-${k}" aria-controls="panel" class="${log(f,d)?'ok':''}" aria-selected="${tab===k}" aria-label="${t}${log(f,d)?', logged':''}" data-a="tab" data-d="${k}">${ico(k)}<span>${t}</span></button>`).join('')}</div><div id="panel" role="tabpanel" aria-labelledby="t-${tab}">${T[tab][2](d)}</div></section>
+  ${nx.length?`<section><h2>Coming <em>up</em></h2><ul class="list" style="margin-top:6px">${nx.map(y=>`<li><button class="tx" data-a="${y.a}" data-id="${esc(y.id)}">${esc(y.n)}</button><span class="mut num">${y.r}</span></li>`).join('')}</ul></section>`:''}
+  ${checkin(m)}</div>`},
+
+calendar(){const m=mo(),k=key(m),f=k+'-01',n=new Date(2027,m,0).getDate(),off=(D(f).getDay()+6)%7,g=evs(f,k+'-'+pad(n)).filter(e=>typeOf(e)!=='Spanish'&&!quiet(e)),tys=[...new Set(g.map(typeOf))],sel=cur.startsWith(k)?cur:f,sv=plan(sel),td=todos().filter(t=>t.done?t.done===sel:t.date===sel),logs=Object.values(T).map(([t,y])=>log(y,sel)?`<li><b style="width:72px">${t}</b><span>${esc(log(y,sel)===true?'Done':log(y,sel))}</span></li>`:'').join('');
+  $('head').innerHTML=`<h1><b>${MN[m-1].slice(0,3)}</b><span>2027</span></h1>`;
+  return`<div class="strip" role="group" aria-label="Months of 2027">${MN.map((t,i)=>`<button data-a="gom" data-d="${i+1}" aria-pressed="${m===i+1}" aria-label="${t}"><span class="l">${t.slice(0,3)}</span><span class="s">${t[0]}</span></button>`).join('')}</div><div class="grid g2"><section><div class="cal">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<small class="mut">${d}</small>`).join('')}${'<span></span>'.repeat(off)}${[...Array(n)].map((_,i)=>{const d=k+'-'+pad(i+1),v=evs(d,d).filter(e=>typeOf(e)!=='Spanish'&&!quiet(e)),cs=[...new Set(v.map(e=>tcol(typeOf(e))))];return`<button ${cs.length?`style="background:linear-gradient(90deg,${cs.map((c,i)=>`${c} ${i/cs.length*100}% ${(i+1)/cs.length*100}%`).join()})"`:''} class="${v.length?'e':''} ${d===today()?'now':''}" aria-pressed="${d===sel}" data-a="cur" data-d="${d}" aria-label="${long(d)}${v.length?': '+esc(v.map(y=>y.title).join(', ')):''}"><span class="num">${i+1}</span><span class="dots">${isClass(d)?'<i class="dot"></i>':''}${todos().some(t=>t.date===d)?'<i class="dot td"></i>':''}</span></button>`}).join('')}</div><p class="mut key"><span><i class="dot"></i> Spanish class</span>${tys.map(t=>`<span><i class="dot sq" style="background:${tcol(t)}"></i> ${esc(t)}</span>`).join('')}<span><i class="dot td"></i> To-do</span></p><div class="row" style="margin-top:8px"><button class="btn" data-a="ev" data-d="${cur.startsWith(key(mo()))?cur:key(mo())+'-01'}">Add date</button>${gline()}</div></section>
+  <div class="grid" style="margin:0"><section><h2>${long(sel)}</h2><ul class="list ag">${sv}${td.map(t=>box(t)).join('')}${logs}${sv||td.length||logs?'':'<li class="empty">Nothing planned.</li>'}</ul></section>
+  ${g.length?`<section><details id="mlist" ${mlist?'open':''}><summary class="ms"><h2>All of ${MN[m-1]}</h2><span class="mut">${g.length} ${g.length===1?'date':'dates'}</span></summary><ul class="list" style="margin-top:8px">${g.map(v=>`<li><button class="tx" data-a="ev" data-id="${esc(v.id)}"><b>${esc(v.title)}</b><small>${range(v)}${v.time?', '+esc(v.time):''}</small></button>${tag(typeOf(v))}</li>`).join('')}</ul></details></section>`:''}
+</div></div>`},
+
+goals(){const g=all('goal').sort((a,b)=>!!a.done-!!b.done||a.at-b.at),bk=all('book').sort((a,b)=>b.at-a.at),l=all('sav').sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at);
+  $('head').innerHTML='<h1><b>Goals</b><span>for 2027</span></h1>';
+  return`<div class="grid"><section><div class="row sp"><h2>What <em>matters</em></h2><button class="soft" data-a="goal">Add goal</button></div><ul class="list" style="margin-top:8px">${g.map(x=>box({...x,sub:x.done?'Done '+short(x.done):[x.when,x.date?fmt(x.date,{day:'numeric',month:'long'}):''].filter(Boolean).join(', ')},'goal')).join('')||'<li class="empty">No goals yet.</li>'}</ul></section>
+  <div class="grid g2" style="margin:0"><section><div class="row sp"><h2>Books</h2><button class="soft" data-a="book">Add book</button></div><p class="mut" style="margin-top:8px">${bk.length?bk.length+' read':''}</p><ul class="list">${bk.map(b=>`<li><button class="tx" data-a="book" data-id="${esc(b.id)}">${esc(b.title)}<small>${esc([b.author,b.lang].filter(Boolean).join(' · '))}</small></button>${b.rating?`<span class="star" role="img" aria-label="${+b.rating} of 5">${'★'.repeat(+b.rating)}${'☆'.repeat(5-b.rating)}</span>`:''}</li>`).join('')||'<li class="empty">Books you finish will show here.</li>'}</ul></section>
+  <section><h2>Savings</h2><p class="mut" style="margin-top:8px">Currently saved</p><p class="big num">${eur(l.reduce((a,x)=>a+x.amount,0))}</p><button class="btn" style="margin-top:14px" data-a="sav">Add savings</button><details id="hist" ${hist?'open':''}><summary>See entries</summary><ul class="list">${l.map(y=>`<li><button class="tx" data-a="sav" data-id="${esc(y.id)}">${esc(y.note||'Savings')}<small>${fmt(y.date,{day:'numeric',month:'short',year:'numeric'})}</small></button><b class="num">${eur(y.amount)}</b></li>`).join('')||'<li class="empty">Nothing yet.</li>'}</ul></details></section></div><section><details class="acc"><summary class="ms"><h2>Account</h2></summary><p class="mut">${esc(PLANNER.email())}</p>${gst==='ok'?'<button class="tx" data-a="gdis">Disconnect Google Calendar</button>':'<button class="tx" data-a="gcon">Connect Google Calendar</button>'}<button class="tx" data-a="copy">Save a copy of my planner</button><label class="tx" style="display:block;text-decoration:underline;cursor:pointer">Load a copy<input id="restore" type="file" accept=".json,application/json" class="vh"></label><button class="tx" data-a="out">Sign out</button></details></section></div>`}
+};
+function render(){sp=new Map([...gc.values()].filter(e=>e.time&&typeOf(e)==='Spanish').map(e=>[e.start,e]));if(last!==today()){if(cur===clamp(last))cur=clamp(today());last=today()}
+  const e=document.activeElement,ds=e?.dataset||{},k=ds.a?['a','id','d','o'].map(x=>ds[x]!=null?`[data-${x}="${CSS.escape(ds[x])}"]`:'').join(''):e?.id?.startsWith('q-')?'#'+CSS.escape(e.id):'';
+  const dr={};document.querySelectorAll('form.q input').forEach(i=>{if(i.value)dr[i.id]=i.value});
+  $('nav').innerHTML=[['home','Home'],['calendar','Calendar'],['goals','Goals']].map(([v,t])=>`<button data-a="go" data-d="${v}" ${view===v?'aria-current="page"':''}>${ico(v==='home'&&document.documentElement.dataset.t==='night'?'moon':v)}${t}</button>`).join('');
+  $('page').dataset.v=view;if(!it.size&&!ok)return;
+  $('main').innerHTML=V[view]();for(const i in dr)if($(i))$(i).value=dr[i];if(k&&!document.contains(e))document.querySelector(k)?.focus({preventScroll:true})}
+function go(v){view=V[v]?v:'home';render()}
+
+/* Dialogs: [name,label,type] */
+/* Google Calendar, both ways */
+const GS='Google Calendar',TZ=()=>Intl.DateTimeFormat().resolvedOptions().timeZone,hm=d=>pad(d.getHours())+':'+pad(d.getMinutes()),stamp=d=>iso(d)+'T'+hm(d)+':00';
+const gcall=async(t,i)=>{const x=await mcp.callTool(GS,t,i,{cache:false});return x.payload};
+function fromG(e,cal){const a=e.start||{},b=e.end||{},o={id:'g:'+cal+'|'+e.id,kind:'ev',title:e.summary||'Busy',at:0,g:{cal,id:e.id,ro:e.organizer?.self===false||(e.attendees||[]).length>0}};
+  if(a.date){const l=b.date?plus(b.date,-1):a.date;return{...o,start:a.date,end:l>a.date?l:'',time:''}}
+  const s=new Date(a.dateTime),f=new Date(b.dateTime||a.dateTime),l=iso(new Date(Math.max(s,f-1)));return{...o,start:iso(s),end:l>iso(s)?l:'',time:hm(s),g:{...o.g,dur:f-s}}}
+function gtimes(v,x){if(!v.time)return{startTime:v.start+'T00:00:00',endTime:plus(v.end||v.start,1)+'T00:00:00',allDay:true};
+  const at=d=>{const[h,m]=v.time.split(':');const q=D(d);q.setHours(+h,+m);return q},s=at(v.start),dur=x?.g?.dur;
+  const f=v.end&&!(x&&x.end===v.end&&dur)?new Date(+at(v.end)+36e5):new Date(+s+(dur||36e5));return{startTime:stamp(s),endTime:stamp(f),allDay:false,timeZone:TZ()}}
+const gerr=e=>({needs_reauth:'Google Calendar needs you to connect again.',server_not_connected:'Google Calendar isn’t connected.',not_set_up:'Google Calendar isn’t set up yet.',selection_required:'Choose which Google Calendar to use.',not_in_manifest:'This planner isn’t allowed to use Google Calendar.',approval_required:'Google Calendar needs your approval.'}[e?.code]||'Google Calendar can’t be reached right now.');
+let gcode='';
+async function gload(){if(!mcp||gbusy)return;gbusy=true;
+  try{const cs=((await gcall('list_calendars',{}))?.calendars||[]).filter(c=>!/group\.v\.calendar/.test(c.id)),m=new Map();
+    for(const c of cs){let tok;do{const p=await gcall('list_events',{calendarId:c.id,startTime:'2026-12-27T00:00:00',endTime:'2028-01-01T00:00:00',timeZone:TZ(),orderBy:'startTime',pageSize:100,...(tok&&{pageToken:tok})});if(!p||typeof p!=='object')throw{};for(const e of p.events||[])if(e.status!=='cancelled'&&(e.start?.date||e.start?.dateTime)){const o=fromG(e,c.id);m.set(o.id,o)}tok=p.nextPageToken}while(tok)}
+    gc=m;gst='ok';gcode='';gat=Date.now()}
+  catch(e){gcode=e?.code||'';if(['needs_reauth','server_not_connected','not_set_up','not_in_manifest','blocked_by_policy','selection_required','approval_required','server_not_found','consent_required'].includes(e?.code)){gc=new Map();gst=gerr(e)}else if(gst!=='ok')gst=gerr(e)}
+  gbusy=false;if(it.size)render()}
+const primary=()=>[...gc.values()].find(e=>e.g.cal.includes('@')&&!e.g.cal.includes('group.calendar'))?.g.cal||'';
+async function gpush(id){const x=it.get(id);if(!x||x.gid||gst!=='ok')return gst==='ok';
+  try{const p=await gcall('create_event',{summary:x.title,...gtimes(x)});if(!p?.id)throw{};await put(id,{gid:p.id});const o=fromG(p,p.organizer?.email||primary());gc.set(o.id,o);render();return true}
+  catch(e){toast('Saved here, but not in Google. '+gerr(e));return false}}
+const copyOf=x=>all('ev').find(e=>e.gid===x.g.id);
+async function saveEv(id,v){const x=id&&get(id);
+  if(!x?.g){const n=id||uid();const ok1=await put(n,v,'ev');if(ok1)gpush(n);return ok1}
+  try{const p=await gcall('update_event',{calendarId:x.g.cal,eventId:x.g.id,summary:v.title,...gtimes(v,x)});gc.set(id,p?.id===x.g.id?fromG(p,x.g.cal):{...x,...v});const c=copyOf(x);if(c)put(c.id,v);render();return true}catch(e){toast(gerr(e));return false}}
+async function delEv(id){const x=get(id);if(!x.g)return put(id,null);
+  try{await gcall('delete_event',{calendarId:x.g.cal,eventId:x.g.id});gc.delete(id);const c=copyOf(x);if(c)await put(c.id,null);render();return true}catch(e){toast(gerr(e));return false}}
+const uid=()=>crypto.randomUUID();
+const gline=()=>{const n=all('ev').filter(e=>!e.gid).length;return gst==='ok'?`<p class="mut">Google synced ${hm(new Date(gat))}</p>${n?`<button class="soft" data-a="gsend">Send ${n} to Google</button>`:''}`:`<p class="mut">${esc(gst||'Checking Google Calendar')}</p>${gst&&mcp?(['needs_reauth','server_not_connected'].includes(gcode)?'<button class="soft" data-a="gcon">Connect</button>':'<button class="soft" data-a="gtry">Try again</button>'):''}`};
+
+const topt=t=>[['',t?`Choose for me (${guess(t)})`:'Choose for me'],...[...Object.keys(TY),...own()].map(x=>[x,x])];
+const F={get ev(){return ['date',[['title','What is it?'],['start','Date','date'],['end','Last day, if longer than one day','date'],['time','Time, optional'],...F.tp[1]]]},
+get tp(){return['type',[['type','Type',topt(dlg?.title)],['own','Or name your own type']]]},
+sav:['savings',[['amount','Amount in €. Use a minus sign for money taken out','money'],['date','Date','date'],['note','Note, such as severance']]],
+goal:['goal',[['title','Goal'],['when','When, in your own words (optional)'],['date','Date, if there is one','date']]],
+book:['book',[['title','Name'],['author','Author'],['lang','Language',['Spanish','English','Russian','Other']],['rating','Rating',['','1','2','3','4','5']]]],
+todo:['to-do',[['title','To-do'],['date','Day','date']]],
+cls:['class days',[['classDays','Class days','days'],['classTime','Start time']]],
+week:['check-in',[['good','One good thing from this week'],['food','How did the food idea go?',['','Most days','Some days','Not this week']],['next','One small focus for next week']]]};
+function open(kind,id,vals,day){const x=id&&get(id);dlg={kind,id,title:x?.title};let v=vals||x||(kind==='sav'?{date:today()}:kind==='ev'?{start:day}:{});const[n,fs]=F[kind],del=x&&['ev','sav','goal','book','todo'].includes(kind);
+  if(!vals&&x&&(kind==='ev'||kind==='tp'))v={...v,type:tdoc(x.title)?.type||''};
+  $('df').innerHTML=`<h2 id="dt">${kind==='week'?'Weekly check-in':(x?'Edit ':'Add ')+n}</h2>${fs.map(([k,l,t])=>`${t==='days'?'<div style="color:var(--mut);font-size:14px">':'<label>'}${l}${Array.isArray(t)?`<select id="f-${k}">${t.map(o=>{const[a,b]=Array.isArray(o)?o:[o,o||'Choose'];return`<option value="${esc(a)}" ${(v[k]||'')===a?'selected':''}>${esc(b)}</option>`}).join('')}</select>`:t==='days'?`<input type="hidden" id="f-${k}" value="${esc(v[k])}"><span class="dd">${[1,2,3,4,5,6,0].map(n=>`<button type="button" data-a="dd" data-d="${n}" aria-label="${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][n]}" aria-pressed="${String(v[k]).split(',').includes(String(n))}">${'SMTWTFS'[n]}</button>`).join('')}</span>`:`<input id="f-${k}" ${t==='date'?'type="date"':t?'inputmode="decimal"':'maxlength="300"'} autocomplete="off" value="${esc(v[k]??'')}">`}${t==='days'?'</div>':'</label>'}`).join('')}<p id="err" class="bad" role="alert"></p><div class="row"><button class="btn">Save</button><button type="button" class="soft" data-a="close">Cancel</button>${del?'<button type="button" class="bad" style="margin-inline-start:auto" data-a="del">Delete</button>':''}</div>`;
+  if(!$('dlg').open)$('dlg').showModal()}
+const vals=()=>Object.fromEntries(F[dlg.kind][1].map(([k])=>[k,$('f-'+k).value]));
+function money(s){s=s.replace(/[\s€]/g,'').replace('−','-');if(!s)return 0;const c=s.lastIndexOf(','),d=s.lastIndexOf('.');if(c>=0&&d>=0)s=c>d?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');else if(/^-?\d{1,3}([.,]\d{3})+$/.test(s))s=s.replace(/[.,]/g,'');else s=s.replace(',','.');return/^-?\d+(\.\d+)?$/.test(s)?Math.round(s*100)/100:NaN}
+$('df').addEventListener('submit',async e=>{e.preventDefault();if(!dlg)return;const{kind,id}=dlg,v=vals(),bad=(k,m)=>{$('err').textContent=m;$('f-'+k).focus()};
+  for(const[k,,t]of F[kind][1]){v[k]=v[k].trim();if(k==='title'&&!v[k])return bad(k,'Please write something here.');if(t==='money'){v[k]=money(v[k]);if(isNaN(v[k]))return bad(k,'Please enter a number, such as 1.500.');if(k==='amount'&&!v[k])return bad(k,'Please enter an amount.')}}
+  if(kind==='ev'&&v.time){const q=v.time.match(/^([01]?\d|2[0-3])(?:[:.]([0-5]\d))?$/);if(!q)return bad('time','Please write the time like 14:00.');v.time=pad(+q[1])+':'+(q[2]||'00')}
+  if(kind==='ev'&&!v.start)return bad('start','Please choose a date.');if(kind==='ev'&&v.end&&v.end<v.start)return bad('end','The last day is before the first.');if((kind==='sav'||kind==='todo')&&!v.date)return bad('date','Please choose a date.');
+  const nid=id||crypto.randomUUID();let r;{if(kind==='week')v.checked=true;if(kind==='cls')v.classDays=v.classDays?v.classDays.split(',').map(Number):[];r=kind==='tp'?(await setType(get(id).title,v),true):kind==='ev'?await(async()=>{const{type,own:o,...w}=v,q=await saveEv(id,w);if(q)await setType(w.title,{type,own:o});return q})():await put(nid,v,kind)}
+  if(r){$('dlg').close();toast(kind==='week'?'Checked in. See you next week.':'Saved',kind==='sav'&&!id?()=>put(nid,null):null)}else $('err').textContent='Not saved. Please try again.'});
+$('dlg').addEventListener('close',()=>{dlg=null;$('df').innerHTML=''});
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const{a,id,d}=b.dataset;
+  if(a==='go'){cur=clamp(today());go(d);scrollTo(0,0);history.replaceState(null,'','#'+d)}
+  else if(a==='gom'){cur=+d===+today().slice(5,7)&&today()>='2027'?clamp(today()):key(d)+'-01';render()}
+  else if(a==='tab'){tab=d;render()}
+  else if(a==='cls')open('cls','set');
+  else if(a==='dd'){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');$('f-classDays').value=[...b.parentNode.children].filter(x=>x.getAttribute('aria-pressed')==='true').map(x=>x.dataset.d).join()}
+  else if(a==='log'){const v=b.dataset.o,was=b.getAttribute('aria-pressed')==='true';put('w-'+mon(d),{[id]:{[d]:was?false:v}},'week')}
+  else if(a==='cur'){cur=d;render()}
+  else if(a==='tick'){const x=get(id);if(x)put(id,{done:x.done?'':today()})}
+  else if(a==='check')open('week','w-'+d);
+  else if(a==='gcon')PLANNER.connect();
+  else if(a==='gdis')PLANNER.disconnect();
+  else if(a==='out')PLANNER.signOut();
+  else if(a==='copy')PLANNER.backup();
+  else if(a==='gtry'){gst='';render();gload()}
+  else if(a==='gsend')(async()=>{b.disabled=true;let n=0;for(const e of all('ev').filter(e=>!e.gid)){if(!await gpush(e.id))break;n++}render();if(n)toast(n+(n===1?' date':' dates')+' sent to Google')})();
+  else if(a==='ev'&&id&&get(id)?.g?.ro)open('tp',id);
+  else if(['ev','sav','goal','book','todo'].includes(a))open(a,id,null,d);
+  else if(a==='close')$('dlg').close();
+  else if(a==='del'&&dlg){const i=dlg.id,o=JSON.parse(JSON.stringify(get(i)));delete o.id;(o.kind==='ev'?delEv(i):put(i,null)).then(r=>{if(r){$('dlg').close();toast('Deleted',()=>o.kind==='ev'?saveEv(null,{title:o.title,start:o.start,end:o.end||'',time:o.time||''}):put(i,o,o.kind))}})}});
+$('main').addEventListener('submit',async e=>{const f=e.target.closest('form.q');if(!f)return;e.preventDefault();const id=f.dataset.id,i=f.querySelector('input'),t=i.value.trim();if(!t)return;i.value='';const p=t.match(/^([01]?\d|2[0-3])[:.]([0-5]\d)\s+(.+)$/);if(!await(p?saveEv(null,{title:p[3],start:today(),end:'',time:pad(+p[1])+':'+p[2]}):put(crypto.randomUUID(),{title:t,date:today(),done:''},'todo'))&&$('q-'+id))$('q-'+id).value=t});
+$('main').addEventListener('change',e=>{if(e.target.id==='restore'&&e.target.files[0])PLANNER.restore(e.target.files[0])});
+$('main').addEventListener('toggle',e=>{if(e.target.id==='hist')hist=e.target.open;if(e.target.id==='mlist')mlist=e.target.open},true);
+addEventListener('hashchange',()=>go(location.hash.slice(1)));document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(last!==today())render();if(Date.now()-gat>6e4)gload()});
+
+async function start(h){if(h?.v){view=h.v;tab=T[h.tab]?h.tab:'move';cur=h.cur===clamp(h.day)?clamp(today()):h.cur}else if(location.hash)view=location.hash.slice(1);go(view);
+  const say=t=>{const w=$('wait');if(w)w.textContent=t;else toast(t)},timer=setTimeout(()=>say('Your planner is taking a while to load. Check your connection.'),10000);
+  db=await window.claude?.use?.('db');if(!db){clearTimeout(timer);return say('Your planner can’t be opened here. Reload the page to try again.')}
+  window.claude.use('mcp').then(m=>{mcp=m;if(m)gload();else{gst='Google Calendar isn’t available in this view.';if(it.size)render()}},()=>{});setInterval(()=>{if(!document.hidden)gload()},3e5);
+  db.collection('items').onSnapshot(s=>{it=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}]));const was=ok;if(!s.metadata.fromCache){ok=true;clearTimeout(timer)}if(ok||it.size)render();
+    if(ok&&!was&&h){for(const[i,v]of Object.entries(h.dr||{}))if($(i))$(i).value=v;if(h.dlg)open(h.dlg.kind,h.dlg.id,h.dlg.vals)}},()=>{clearTimeout(timer);ok=false;say('The connection to your planner was lost. Reopen the page to continue.')})}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({v:view,tab,cur,day:today(),dr:Object.fromEntries([...document.querySelectorAll('form.q input')].filter(i=>i.value).map(i=>[i.id,i.value])),dlg:dlg&&{...dlg,vals:vals()}}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script></body></html>

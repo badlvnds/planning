@@ -1,6 +1,6 @@
 # Planner
 
-A personal 2027 planner: today, calendar and goals. It installs on an iPhone from Safari and works both ways with Google Calendar.
+A personal planner: today, calendar and goals. It installs on an iPhone from Safari and works both ways with Google Calendar.
 
 - `web/`: the app, published by GitHub Pages at https://badlvnds.github.io/planning/
 - `web/app.js`: sign-in, saved items and the calendar connection

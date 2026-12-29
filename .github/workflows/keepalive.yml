@@ -10,9 +10,9 @@ jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      # "401" is the right answer: the table is private, and the database had to be asked to say so.
+      # "permission denied" (42501) is the right answer: the table is private, and the database had to be asked to say so.
       - run: |
-          curl -sS -o /dev/null -w "status %{http_code}\n" "https://kgfwgnhrduxlzuhsygcn.supabase.co/rest/v1/planner_items?select=id&limit=1" -H "apikey: sb_publishable_9o4CWFB58F4vOD4-Hf3Iwg_8x-lR_6e"
+          curl -sS "https://kgfwgnhrduxlzuhsygcn.supabase.co/rest/v1/planner_items?select=id&limit=1" -H "apikey: sb_publishable_9o4CWFB58F4vOD4-Hf3Iwg_8x-lR_6e" | tee reply.txt; grep -q 42501 reply.txt
       # GitHub stops schedules in repositories without changes for 60 days; switching it on again restarts that count.
       - run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/keepalive.yml/enable"
         env:

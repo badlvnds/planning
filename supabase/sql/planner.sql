@@ -1,4 +1,4 @@
--- Planner: one private row per item. It shares the Supabase project of Food at Home but touches none of its tables.
+-- Planner: one private row per item.
 -- Safe to run again.
 create table if not exists public.planner_items (
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,

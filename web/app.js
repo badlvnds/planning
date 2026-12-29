@@ -1,6 +1,6 @@
 // Stands in for what Claude gave the planner: the saved items (Supabase) and Google Calendar (the gcal function).
 {
-const URL_ = "https://bnvjpufvgncokpqtvnbc.supabase.co", KEY = "sb_publishable_Y05YDmBM432aZrE-gXz5hw_jNKHXzAN";   // public by design: each person's rows are protected by the database
+const URL_ = "https://kgfwgnhrduxlzuhsygcn.supabase.co", KEY = "sb_publishable_9o4CWFB58F4vOD4-Hf3Iwg_8x-lR_6e";   // public by design: each person's rows are protected by the database
 const APP = location.origin + location.pathname.replace(/index\.html$/, "");
 const sb = supabase.createClient(URL_, KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: "planner-auth" } });
 const el = i => document.getElementById(i), T = "planner_items";
@@ -47,7 +47,8 @@ const collection = c => { const q = { doc: id => doc(c, id), orderBy: () => q, l
 
 /* Google Calendar */
 async function gcal(body) {
-  const { data: { session } } = await sb.auth.getSession(); if (!session) throw { code: "server_not_connected" };
+  const { data: { session } } = await if (/access_token=|error_code=/.test(location.hash)) { el("g-err").textContent = /error_code=/.test(location.hash) ? "That link has expired. Please sign in, or create the account again." : "Your email is confirmed. Please sign in."; history.replaceState(null, "", APP) }
+sb.auth.getSession(); if (!session) throw { code: "server_not_connected" };
   let r; try { r = await fetch(URL_ + "/functions/v1/gcal", { method: "POST", headers: { Authorization: "Bearer " + session.access_token, apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) }) } catch { throw { code: "server_unavailable" } }
   const d = await r.json().catch(() => ({ error: "upstream_error" })); if (d.error) throw { code: d.error }; return d;
 }
@@ -84,11 +85,16 @@ el("gate").addEventListener("submit", async e => {
   e.preventDefault(); const up = e.submitter?.id === "g-up", email = el("g-mail").value.trim(), password = el("g-pass").value, msg = t => el("g-err").textContent = t;
   if (!email.includes("@")) return msg("Please enter your email."); if (password.length < 6) return msg("The password has at least 6 characters.");
   msg(""); e.submitter && (e.submitter.disabled = true);
-  try { const { data, error } = up ? await sb.auth.signUp({ email, password }) : await sb.auth.signInWithPassword({ email, password });
+  try { const { data, error } = up ? await sb.auth.signUp({ email, password, options: { emailRedirectTo: APP } }) : await sb.auth.signInWithPassword({ email, password });
     if (data?.session) { el("g-pass").value = ""; await enter(data.session) }
+    else if (up && !error && data?.user) msg("Check your email and press the link there. Then sign in here.");
+    else if (/not authorized/i.test(error?.message)) msg("Please use the email of your Supabase account.");
+    else if (/not confirmed/i.test(error?.message)) msg("Please press the link in your email first, then sign in.");
+    else if (/rate limit/i.test(error?.message)) msg("Too many emails were sent. Please try again in an hour.");
     else msg(/fetch|network/i.test(error?.message) ? "No connection. Please try again." : up ? "That didn’t work. If you already have an account, press Sign in." : "The email or password isn’t right.") }
   finally { e.submitter && (e.submitter.disabled = false) }
 });
+if (/access_token=|error_code=/.test(location.hash)) { el("g-err").textContent = /error_code=/.test(location.hash) ? "That link has expired. Please sign in, or create the account again." : "Your email is confirmed. Please sign in."; history.replaceState(null, "", APP) }
 sb.auth.getSession().then(({ data: { session } }) => session ? enter(session) : document.documentElement.classList.add("out"), () => document.documentElement.classList.add("out"));
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 }

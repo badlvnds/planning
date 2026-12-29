@@ -11,7 +11,7 @@ concurrency:
   group: deploy
   cancel-in-progress: false
 env:
-  PROJECT_REF: bnvjpufvgncokpqtvnbc   # the same Supabase project as Food at Home
+  PROJECT_REF: kgfwgnhrduxlzuhsygcn
 jobs:
   backend:
     runs-on: ubuntu-latest
@@ -28,6 +28,11 @@ jobs:
           code=$(jq -Rs '{query: .}' supabase/sql/planner.sql | curl -sS -o reply.txt -w '%{http_code}' -X POST "https://api.supabase.com/v1/projects/$PROJECT_REF/database/query" \
             -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" -d @-)
           case "$code" in 2*) echo "Tables are ready." ;; *) echo "::error::Supabase answered $code: $(head -c 400 reply.txt | tr '\n' ' ')"; exit 1 ;; esac
+      - name: Links in sign-in emails open the planner
+        run: |
+          curl -fsS -o /dev/null -X PATCH "https://api.supabase.com/v1/projects/$PROJECT_REF/config/auth" \
+            -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" \
+            -d '{"site_url":"https://badlvnds.github.io/planning/","uri_allow_list":"https://badlvnds.github.io/planning/"}'
       - uses: supabase/setup-cli@v1
         with:
           version: 3.5.0

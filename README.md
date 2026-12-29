@@ -8,6 +8,6 @@ A personal 2027 planner: today, calendar and goals. It installs on an iPhone fro
 - `supabase/functions/gcal/`: talks to Google Calendar and keeps the Google keys away from the browser
 - `.github/workflows/deploy.yml`: on every push, updates the tables, the function and the site
 
-It uses the same Supabase project and accounts as Food at Home, with tables of its own.
+It has a Supabase project and accounts of its own. `keepalive.yml` sends it one small request a day, because free projects pause when unused.
 
 Repository secrets: `SUPABASE_ACCESS_TOKEN`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Never put them in a file here.
